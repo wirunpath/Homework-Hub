@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homework Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F4F6F2;
+    --paper-2:#EAEDE6;
+    --ink:#1B2430;
+    --ink-soft:#5B6472;
+    --line:#D8DED6;
+    --indigo:#3E5CFF;
+    --indigo-soft:#E8ECFF;
+    --amber:#FFB238;
+    --amber-soft:#FFF3DC;
+    --coral:#FF5470;
+    --coral-soft:#FFE6EA;
+    --mint:#14C38E;
+    --mint-soft:#DEFBF1;
+    --card-bg:#FFFFFF;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(27,36,48,0.04), 0 8px 24px rgba(27,36,48,0.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .bg-texture{
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image: radial-gradient(circle at 1px 1px, rgba(27,36,48,0.035) 1px, transparent 0);
+    background-size: 26px 26px;
+  }
+  .app{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:28px 20px 80px;}
+
+  /* Header */
+  header.top{
+    display:flex; align-items:center; justify-content:space-between; gap:16px;
+    margin-bottom:28px; flex-wrap:wrap;
+  }
+  .brand{display:flex; align-items:center; gap:12px;}
+  .brand .mark{
+    width:44px; height:44px; border-radius:12px;
+    background:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    transform:rotate(-4deg);
+    box-shadow:var(--shadow);
+  }
+  .brand .mark span{
+    font-family:'JetBrains Mono',monospace; color:var(--paper); font-weight:600; font-size:18px;
+  }
+  .brand h1{
+    font-family:'Space Grotesk',sans-serif; font-size:24px; font-weight:700; letter-spacing:-0.02em;
+  }
+  .brand p{font-size:12.5px; color:var(--ink-soft); margin-top:1px;}
+
+  .top-actions{display:flex; gap:10px; align-items:center; flex-wrap:wrap;}
+  .btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:14px;
+    border:none; cursor:pointer; border-radius:11px; padding:10px 16px;
+    display:inline-flex; align-items:center; gap:8px; transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  .btn:active{transform:scale(0.97);}
+  .btn-primary{background:var(--ink); color:#fff; box-shadow:var(--shadow);}
+  .btn-primary:hover{background:#2b3648;}
+  .btn-ghost{background:var(--card-bg); color:var(--ink); border:1px solid var(--line);}
+  .btn-ghost:hover{border-color:var(--ink-soft);}
+  .btn-danger{background:var(--coral-soft); color:#B8264A;}
+  .btn-danger:hover{background:#ffd7de;}
+  .btn-sm{padding:7px 12px; font-size:13px; border-radius:9px;}
+  .btn-icon{width:36px; height:36px; padding:0; justify-content:center; border-radius:10px;}
+
+  /* View toggle */
+  .view-toggle{
+    display:inline-flex; background:var(--card-bg); border:1px solid var(--line); border-radius:11px; padding:3px;
+  }
+  .view-toggle button{
+    border:none; background:transparent; font-family:'Inter'; font-weight:600; font-size:13.5px;
+    padding:7px 14px; border-radius:8px; cursor:pointer; color:var(--ink-soft);
+  }
+  .view-toggle button.active{background:var(--ink); color:#fff;}
+
+  /* Dashboard */
+  .dashboard{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:28px;
+  }
+  .stat{
+    background:var(--card-bg); border-radius:var(--radius); padding:18px 18px 16px;
+    box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .stat::after{
+    content:''; position:absolute; right:-18px; top:-18px; width:70px; height:70px; border-radius:50%;
+    background:var(--dot-color, var(--indigo-soft)); opacity:0.6;
+  }
+  .stat .num{font-family:'Space Grotesk',sans-serif; font-size:32px; font-weight:700; position:relative; z-index:1;}
+  .stat .label{font-size:12.5px; color:var(--ink-soft); font-weight:600; margin-top:4px; position:relative; z-index:1;}
+
+  /* Section head */
+  .section-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;}
+  .section-head h2{font-family:'Space Grotesk'; font-size:18px; font-weight:600;}
+  .filters{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    font-family:'Inter'; font-size:12.5px; font-weight:600; padding:6px 12px; border-radius:999px;
+    border:1px solid var(--line); background:var(--card-bg); cursor:pointer; color:var(--ink-soft);
+  }
+  .chip.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  /* Card grid */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(270px,1fr)); gap:16px;}
+  .hw-card{
+    background:var(--card-bg); border-radius:14px; box-shadow:var(--shadow);
+    padding:16px 16px 14px; position:relative; cursor:pointer;
+    border-left:6px solid var(--subject-color, var(--indigo));
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .hw-card::before{
+    content:''; position:absolute; top:0; left:6px; right:0; height:0;
+    border-top:2px dashed var(--line);
+    background-image: radial-gradient(circle, var(--paper) 3px, transparent 3.2px);
+    background-size:12px 4px; background-position:top; background-repeat:repeat-x;
+    opacity:0.9;
+  }
+  .hw-card:hover{transform:translateY(-3px); box-shadow:0 4px 10px rgba(27,36,48,0.08), 0 14px 28px rgba(27,36,48,0.1);}
+  .hw-top{display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+  .subject-tag{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:600; letter-spacing:0.02em;
+    color:var(--subject-color, var(--indigo)); background:color-mix(in srgb, var(--subject-color, var(--indigo)) 12%, white);
+    padding:3px 8px; border-radius:6px; display:inline-block;
+  }
+  .ring{width:38px; height:38px; border-radius:50%; flex-shrink:0; position:relative;
+    background:conic-gradient(var(--mint) calc(var(--pct,0)*1%), var(--paper-2) 0);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .ring::after{content:''; position:absolute; inset:4px; background:var(--card-bg); border-radius:50%;}
+  .ring .ring-label{position:relative; z-index:1; font-family:'JetBrains Mono'; font-size:9.5px; font-weight:600; color:var(--ink);}
+  .hw-title{font-family:'Space Grotesk'; font-weight:700; font-size:16.5px; margin-top:10px; line-height:1.3;}
+  .hw-desc{font-size:13px; color:var(--ink-soft); margin-top:5px; line-height:1.5; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;}
+  .hw-meta{display:flex; align-items:center; justify-content:space-between; margin-top:12px;}
+  .due-badge{
+    font-family:'JetBrains Mono',monospace; font-size:11.5px; font-weight:600; padding:4px 9px; border-radius:7px;
+    background:var(--paper-2); color:var(--ink-soft);
+  }
+  .due-badge.overdue{background:var(--coral-soft); color:#B8264A;}
+  .due-badge.soon{background:var(--amber-soft); color:#9A6400;}
+  .due-badge.done{background:var(--mint-soft); color:#0B8F67;}
+  .hw-actions{display:flex; gap:6px;}
+  .hw-actions button{
+    border:none; background:var(--paper-2); width:28px; height:28px; border-radius:8px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; color:var(--ink-soft); font-size:13px;
+  }
+  .hw-actions button:hover{background:var(--line); color:var(--ink);}
+
+  .empty{
+    text-align:center; padding:60px 20px; color:var(--ink-soft); background:var(--card-bg); border-radius:var(--radius);
+    border:1px dashed var(--line);
+  }
+  .empty .big{font-family:'Space Grotesk'; font-size:17px; font-weight:600; color:var(--ink); margin-bottom:6px;}
+
+  /* Calendar */
+  .cal-wrap{background:var(--card-bg); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px;}
+  .cal-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;}
+  .cal-head h3{font-family:'Space Grotesk'; font-size:17px; font-weight:700;}
+  .cal-nav{display:flex; gap:6px;}
+  .cal-grid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+  .cal-dow{font-family:'JetBrains Mono'; font-size:11px; color:var(--ink-soft); text-align:center; padding-bottom:4px; font-weight:600;}
+  .cal-day{
+    min-height:78px; border-radius:10px; padding:6px; background:var(--paper); border:1px solid transparent;
+    cursor:pointer; position:relative; display:flex; flex-direction:column; gap:3px;
+  }
+  .cal-day.other{opacity:0.35;}
+  .cal-day.today{border-color:var(--indigo); background:var(--indigo-soft);}
+  .cal-day.selected{outline:2px solid var(--ink); outline-offset:-2px;}
+  .cal-day .d-num{font-family:'JetBrains Mono'; font-size:12px; font-weight:600; color:var(--ink-soft);}
+  .cal-day.today .d-num{color:var(--indigo);}
+  .cal-chip{
+    font-size:10px; font-family:'Inter'; font-weight:600; padding:2px 5px; border-radius:5px; color:#fff;
+    background:var(--subject-color); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .cal-more{font-size:9.5px; color:var(--ink-soft); font-family:'JetBrains Mono';}
+
+  .day-panel{margin-top:18px; padding-top:16px; border-top:1px dashed var(--line);}
+  .day-panel h4{font-family:'Space Grotesk'; font-size:15px; margin-bottom:10px;}
+
+  /* Modal */
+  .overlay{
+    position:fixed; inset:0; background:rgba(27,36,48,0.45); backdrop-filter:blur(2px);
+    display:flex; align-items:center; justify-content:center; z-index:100; padding:16px;
+    opacity:0; pointer-events:none; transition:opacity .18s ease;
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+  .modal{
+    background:var(--card-bg); border-radius:20px; width:100%; max-width:480px; max-height:88vh; overflow-y:auto;
+    padding:26px; box-shadow:0 20px 60px rgba(27,36,48,0.25); transform:translateY(10px) scale(0.98); transition:transform .18s ease;
+  }
+  .overlay.show .modal{transform:translateY(0) scale(1);}
+  .modal.wide{max-width:560px;}
+  .modal h3{font-family:'Space Grotesk'; font-size:19px; font-weight:700; margin-bottom:18px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px;}
+  .field input, .field textarea, .field select{
+    width:100%; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px;
+    font-family:'Inter'; font-size:14px; background:var(--paper); color:var(--ink);
+  }
+  .field input:focus, .field textarea:focus, .field select:focus{outline:none; border-color:var(--indigo); background:#fff;}
+  .field textarea{resize:vertical; min-height:70px;}
+  .row-2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .swatches{display:flex; gap:8px; margin-top:6px; flex-wrap:wrap;}
+  .swatch{width:24px; height:24px; border-radius:7px; cursor:pointer; border:2px solid transparent;}
+  .swatch.sel{border-color:var(--ink);}
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:20px;}
+
+  /* Detail modal roster */
+  .detail-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+  .detail-desc{font-size:13.5px; color:var(--ink-soft); margin:10px 0 4px; line-height:1.6;}
+  .detail-stats{display:flex; gap:10px; margin:14px 0 10px;}
+  .dstat{flex:1; background:var(--paper); border-radius:10px; padding:10px; text-align:center;}
+  .dstat .n{font-family:'Space Grotesk'; font-size:20px; font-weight:700;}
+  .dstat .l{font-size:11px; color:var(--ink-soft); font-weight:600;}
+  .search-box input{width:100%; border:1.5px solid var(--line); border-radius:10px; padding:9px 12px; font-family:'Inter'; font-size:13.5px; background:var(--paper);}
+  .roster-list{margin-top:10px; max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;}
+  .roster-item{
+    display:flex; align-items:center; justify-content:space-between; padding:9px 12px; border-radius:10px;
+    background:var(--paper); cursor:pointer; transition:background .12s ease;
+  }
+  .roster-item:hover{background:var(--paper-2);}
+  .roster-item .name{font-size:13.5px; font-weight:600;}
+  .status-pill{font-size:11px; font-weight:700; font-family:'JetBrains Mono'; padding:4px 9px; border-radius:999px;}
+  .status-pill.submitted{background:var(--mint-soft); color:#0B8F67;}
+  .status-pill.pending{background:var(--coral-soft); color:#B8264A;}
+  .roster-empty{text-align:center; padding:20px; color:var(--ink-soft); font-size:13px;}
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--ink); color:#fff;
+    padding:12px 20px; border-radius:11px; font-size:13.5px; font-weight:600; box-shadow:var(--shadow); z-index:200;
+    opacity:0; pointer-events:none; transition:all .25s ease;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+
+  textarea.bulk{min-height:110px; font-family:'JetBrains Mono'; font-size:13px;}
+
+  @media (max-width:760px){
+    .dashboard{grid-template-columns:repeat(2,1fr);}
+    .row-2{grid-template-columns:1fr;}
+  }
+  @media (max-width:520px){
+    .cal-day{min-height:56px;}
+    .cal-chip{display:none;}
+    .cal-day .dot-row{display:flex; gap:2px; flex-wrap:wrap;}
+  }
+</style>
+</head>
+<body>
+<div class="bg-texture"></div>
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark"><span>H</span></div>
+      <div>
+        <h1>Homework Hub</h1>
+        <p>เช็คการบ้าน ติดตามการส่งงานของทั้งห้อง</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="view-toggle">
+        <button data-view="list" class="active">รายการ</button>
+        <button data-view="calendar">ปฏิทิน</button>
+      </div>
+      <button class="btn btn-ghost" id="rosterBtn">👥 รายชื่อนักเรียน</button>
+      <button class="btn btn-primary" id="addBtn">＋ เพิ่มการบ้าน</button>
+    </div>
+  </header>
+
+  <section class="dashboard" id="dashboard"></section>
+
+  <div id="viewList">
+    <div class="section-head">
+      <h2>งานที่มอบหมายทั้งหมด</h2>
+      <div class="filters" id="filters">
+        <span class="chip active" data-f="all">ทั้งหมด</span>
+        <span class="chip" data-f="soon">ใกล้ครบกำหนด</span>
+        <span class="chip" data-f="overdue">เลยกำหนด</span>
+        <span class="chip" data-f="done">ส่งครบแล้ว</span>
+      </div>
+    </div>
+    <div class="grid" id="cardGrid"></div>
+  </div>
+
+  <div id="viewCalendar" style="display:none;">
+    <div class="cal-wrap">
+      <div class="cal-head">
+        <h3 id="calTitle"></h3>
+        <div class="cal-nav">
+          <button class="btn btn-ghost btn-icon" id="prevMonth">‹</button>
+          <button class="btn btn-ghost btn-sm" id="todayBtn">วันนี้</button>
+          <button class="btn btn-ghost btn-icon" id="nextMonth">›</button>
+        </div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="day-panel" id="dayPanel" style="display:none;">
+        <h4 id="dayPanelTitle"></h4>
+        <div class="grid" id="dayPanelCards"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add/Edit Homework Modal -->
+<div class="overlay" id="hwOverlay">
+  <div class="modal">
+    <h3 id="hwModalTitle">เพิ่มการบ้าน</h3>
+    <div class="field">
+      <label>วิชา</label>
+      <input type="text" id="fSubject" list="subjectList" placeholder="เช่น คณิตศาสตร์, ภาษาไทย">
+      <datalist id="subjectList"></datalist>
+      <div class="swatches" id="colorSwatches"></div>
+    </div>
+    <div class="field">
+      <label>ชื่องาน</label>
+      <input type="text" id="fTitle" placeholder="เช่น แบบฝึกหัดบทที่ 3">
+    </div>
+    <div class="field">
+      <label>รายละเอียด</label>
+      <textarea id="fDesc" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+    </div>
+    <div class="row-2">
+      <div class="field">
+        <label>กำหนดส่ง (วันที่)</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="field">
+        <label>เวลา (ไม่บังคับ)</label>
+        <input type="time" id="fTime">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="hwCancel">ยกเลิก</button>
+      <button class="btn btn-primary" id="hwSave">บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Detail / Submission tracking Modal -->
+<div class="overlay" id="detailOverlay">
+  <div class="modal wide">
+    <div class="detail-head">
+      <div>
+        <span class="subject-tag" id="dSubjectTag"></span>
+        <h3 id="dTitle" style="margin-top:8px;"></h3>
+      </div>
+      <button class="btn btn-ghost btn-icon" id="detailClose">✕</button>
+    </div>
+    <p class="detail-desc" id="dDesc"></p>
+    <div id="dDueWrap" style="font-family:'JetBrains Mono'; font-size:12.5px; color:var(--ink-soft);"></div>
+    <div class="detail-stats">
+      <div class="dstat"><div class="n" id="dSubmittedNum">0</div><div class="l">ส่งแล้ว</div></div>
+      <div class="dstat"><div class="n" id="dPendingNum">0</div><div class="l">ยังไม่ส่ง</div></div>
+      <div class="dstat"><div class="n" id="dTotalNum">0</div><div class="l">นักเรียนทั้งหมด</div></div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="dSearch" placeholder="ค้นหาชื่อ/เลขที่นักเรียน...">
+    </div>
+    <div class="roster-list" id="rosterList"></div>
+    <div class="modal-actions">
+      <button class="btn btn-danger" id="dDelete">ลบการบ้านนี้</button>
+      <button class="btn btn-ghost" id="dEdit">แก้ไข</button>
+    </div>
+  </div>
+</div>
+
+<!-- Roster management modal -->
+<div class="overlay" id="rosterOverlay">
+  <div class="modal">
+    <h3>รายชื่อนักเรียนในห้อง</h3>
+    <div class="field">
+      <label>เพิ่มรายชื่อ (บรรทัดละ 1 คน เช่น "1 สมชาย ใจดี")</label>
+      <textarea id="bulkStudents" class="bulk" placeholder="1 สมชาย ใจดี&#10;2 สมหญิง มีสุข&#10;3 ..."></textarea>
+      <div class="modal-actions" style="margin-top:8px;">
+        <button class="btn btn-primary btn-sm" id="addBulkBtn">เพิ่มรายชื่อ</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>รายชื่อทั้งหมด (<span id="studentCount">0</span> คน)</label>
+      <div class="roster-list" id="studentManageList" style="max-height:220px;"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="rosterCloseBtn">เสร็จสิ้น</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const SUBJECT_COLORS = ['#3E5CFF','#14C38E','#FF5470','#E2A73A','#7C5CFF','#2E9CE0','#FF6F91','#1AA6A2'];
+  let data = { students: [], homeworks: [] };
+  let version = 'new';
+  let currentView = 'list';
+  let currentFilter = 'all';
+  let calDate = new Date();
+  let selectedDay = null;
+  let editingId = null;
+  let detailId = null;
+  let selectedColor = SUBJECT_COLORS[0];
+
+  const $ = (sel, ctx) => (ctx||document).querySelector(sel);
+  const $$ = (sel, ctx) => Array.from((ctx||document).querySelectorAll(sel));
+
+  function toast(msg){
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  const STORAGE_KEY = 'homeworkhub-data';
+  // ใช้ window.storage เมื่อรันอยู่ในสภาพแวดล้อม Claude (บันทึกถาวรฝั่งเซิร์ฟเวอร์)
+  // ถ้าไม่มี (เช่น เปิดไฟล์ .html นี้ตรงๆ ในเบราว์เซอร์ทั่วไป) จะสลับไปใช้ localStorage ของเบราว์เซอร์แทนอัตโนมัติ
+  const hasClaudeStorage = (typeof window.storage !== 'undefined' && typeof window.storage.get === 'function');
+
+  async function loadData(){
+    try{
+      if(hasClaudeStorage){
+        const res = await window.storage.get(STORAGE_KEY, false);
+        if(res && res.value){
+          data = JSON.parse(res.value);
+          version = 'loaded';
+        }
+      } else {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(raw){
+          data = JSON.parse(raw);
+          version = 'loaded';
+        }
+      }
+    }catch(e){
+      data = { students: [], homeworks: [] };
+    }
+    if(!data.students) data.students = [];
+    if(!data.homeworks) data.homeworks = [];
+    renderAll();
+  }
+
+  async function saveData(){
+    try{
+      if(hasClaudeStorage){
+        await window.storage.set(STORAGE_KEY, JSON.stringify(data), false);
+      } else {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+    }catch(e){
+      toast('บันทึกข้อมูลไม่สำเร็จ กรุณาลองใหม่');
+    }
+  }
+
+  function uid(){ return 'id' + Date.now() + Math.random().toString(36).slice(2,8); }
+
+  function subjectColor(subject){
+    const known = data.homeworks.find(h => h.subject === subject && h.color);
+    if(known) return known.color;
+    // hash subject name to pick consistent color
+    let hash = 0;
+    for(let i=0;i<subject.length;i++){ hash = subject.charCodeAt(i) + ((hash<<5)-hash); }
+    return SUBJECT_COLORS[Math.abs(hash) % SUBJECT_COLORS.length];
+  }
+
+  function fmtDate(dstr){
+    if(!dstr) return '';
+    const d = new Date(dstr + 'T00:00:00');
+    const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()+543}`;
+  }
+
+  function todayStr(){
+    const d = new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+
+  function daysUntil(dstr){
+    const today = new Date(todayStr()+'T00:00:00');
+    const due = new Date(dstr+'T00:00:00');
+    return Math.round((due-today)/86400000);
+  }
+
+  function submissionCounts(hw){
+    const total = data.students.length;
+    let submitted = 0;
+    data.students.forEach(s=>{ if(hw.submissions && hw.submissions[s]) submitted++; });
+    return { submitted, pending: total - submitted, total };
+  }
+
+  function hwStatus(hw){
+    const {submitted, total} = submissionCounts(hw);
+    const diff = daysUntil(hw.dueDate);
+    if(total>0 && submitted===total) return 'done';
+    if(diff < 0) return 'overdue';
+    if(diff <= 2) return 'soon';
+    return 'normal';
+  }
+
+  /* ---------- Rendering ---------- */
+  function renderAll(){
+    renderDashboard();
+    renderColorSwatches();
+    renderSubjectList();
+    if(currentView === 'list') renderList(); else renderCalendar();
+  }
+
+  function renderDashboard(){
+    const total = data.homeworks.length;
+    const soon = data.homeworks.filter(h => { const s=hwStatus(h); return s==='soon'; }).length;
+    const overdue = data.homeworks.filter(h => hwStatus(h)==='overdue').length;
+    const done = data.homeworks.filter(h => hwStatus(h)==='done').length;
+    const stats = [
+      {num: total, label:'งานทั้งหมด', color:'var(--indigo-soft)'},
+      {num: soon, label:'ใกล้ครบกำหนด', color:'var(--amber-soft)'},
+      {num: overdue, label:'เลยกำหนดส่ง', color:'var(--coral-soft)'},
+      {num: done, label:'ส่งครบทุกคน', color:'var(--mint-soft)'},
+    ];
+    $('#dashboard').innerHTML = stats.map(s=>`
+      <div class="stat" style="--dot-color:${s.color}">
+        <div class="num">${s.num}</div>
+        <div class="label">${s.label}</div>
+      </div>`).join('');
+  }
+
+  function renderSubjectList(){
+    const subjects = [...new Set(data.homeworks.map(h=>h.subject))];
+    $('#subjectList').innerHTML = subjects.map(s=>`<option value="${escapeHtml(s)}">`).join('');
+  }
+
+  function renderColorSwatches(){
+    $('#colorSwatches').innerHTML = SUBJECT_COLORS.map(c=>
+      `<div class="swatch ${c===selectedColor?'sel':''}" data-color="${c}" style="background:${c}"></div>`
+    ).join('');
+  }
+
+  function filteredHomeworks(){
+    let list = [...data.homeworks].sort((a,b)=> (a.dueDate).localeCompare(b.dueDate));
+    if(currentFilter === 'all') return list;
+    return list.filter(h => hwStatus(h) === currentFilter);
+  }
+
+  function cardHtml(hw){
+    const color = subjectColor(hw.subject);
+    const {submitted, total} = submissionCounts(hw);
+    const pct = total>0 ? Math.round((submitted/total)*100) : 0;
+    const status = hwStatus(hw);
+    const diff = daysUntil(hw.dueDate);
+    let badgeClass = '', badgeText = fmtDate(hw.dueDate);
+    if(status==='overdue'){ badgeClass='overdue'; badgeText = `เลยกำหนด ${Math.abs(diff)} วัน`; }
+    else if(status==='soon'){ badgeClass='soon'; badgeText = diff===0? 'ครบกำหนดวันนี้' : `อีก ${diff} วัน`; }
+    else if(status==='done'){ badgeClass='done'; badgeText = 'ส่งครบแล้ว ✓'; }
+    return `
+      <div class="hw-card" style="--subject-color:${color}" data-id="${hw.id}">
+        <div class="hw-top">
+          <span class="subject-tag" style="--subject-color:${color}">${escapeHtml(hw.subject)}</span>
+          <div class="ring" style="--pct:${pct}"><span class="ring-label">${pct}%</span></div>
+        </div>
+        <div class="hw-title">${escapeHtml(hw.title)}</div>
+        ${hw.description ? `<div class="hw-desc">${escapeHtml(hw.description)}</div>` : ''}
+        <div class="hw-meta">
+          <span class="due-badge ${badgeClass}">${badgeText}${hw.dueTime? ' · '+hw.dueTime : ''}</span>
+          <div class="hw-actions">
+            <button data-act="edit" title="แก้ไข">✎</button>
+            <button data-act="delete" title="ลบ">🗑</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderList(){
+    const list = filteredHomeworks();
+    const grid = $('#cardGrid');
+    if(list.length === 0){
+      grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">
+        <div class="big">ยังไม่มีงานในหมวดนี้</div>
+        <div>กดปุ่ม “เพิ่มการบ้าน” เพื่อเริ่มสร้างรายการแรก</div>
+      </div>`;
+      return;
+    }
+    grid.innerHTML = list.map(cardHtml).join('');
+    bindCardEvents();
+  }
+
+  function bindCardEvents(){
+    $$('.hw-card').forEach(card=>{
+      const id = card.dataset.id;
+      card.addEventListener('click', (e)=>{
+        if(e.target.closest('[data-act]')) return;
+        openDetail(id);
+      });
+      const editBtn = card.querySelector('[data-act="edit"]');
+      const delBtn = card.querySelector('[data-act="delete"]');
+      if(editBtn) editBtn.addEventListener('click', ()=> openHwModal(id));
+      if(delBtn) delBtn.addEventListener('click', ()=> deleteHomework(id));
+    });
+  }
+
+  $('#filters').addEventListener('click', (e)=>{
+    const chip = e.target.closest('.chip');
+    if(!chip) return;
+    $$('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    currentFilter = chip.dataset.f;
+    renderList();
+  });
+
+  /* ---------- Calendar ---------- */
+  function renderCalendar(){
+    const year = calDate.getFullYear();
+    const month = calDate.getMonth();
+    const monthNames = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+    $('#calTitle').textContent = `${monthNames[month]} ${year+543}`;
+
+    const firstDay = new Date(year, month, 1);
+    const startOffset = firstDay.getDay();
+    const daysInMonth = new Date(year, month+1, 0).getDate();
+    const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+    const dow = ['อา','จ','อ','พ','พฤ','ศ','ส'];
+    let cellsHtml = dow.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+    const cells = [];
+    for(let i=0;i<startOffset;i++){
+      cells.push({day: daysInPrevMonth - startOffset + 1 + i, other:true});
+    }
+    for(let d=1; d<=daysInMonth; d++){
+      cells.push({day:d, other:false, dateStr: `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`});
+    }
+    while(cells.length % 7 !== 0){
+      cells.push({day: cells.length - (startOffset+daysInMonth) + 1, other:true});
+    }
+
+    const today = todayStr();
+    cellsHtml += cells.map(c=>{
+      if(c.other) return `<div class="cal-day other"><div class="d-num">${c.day}</div></div>`;
+      const hwToday = data.homeworks.filter(h=>h.dueDate === c.dateStr).sort((a,b)=>a.title.localeCompare(b.title));
+      const isToday = c.dateStr === today;
+      const isSel = c.dateStr === selectedDay;
+      const chips = hwToday.slice(0,2).map(h=>`<div class="cal-chip" style="--subject-color:${subjectColor(h.subject)}">${escapeHtml(h.title)}</div>`).join('');
+      const more = hwToday.length > 2 ? `<div class="cal-more">+${hwToday.length-2} เพิ่มเติม</div>` : '';
+      return `<div class="cal-day ${isToday?'today':''} ${isSel?'selected':''}" data-date="${c.dateStr}">
+        <div class="d-num">${c.day}</div>${chips}${more}
+      </div>`;
+    }).join('');
+
+    $('#calGrid').innerHTML = cellsHtml;
+
+    $$('.cal-day:not(.other)').forEach(cell=>{
+      cell.addEventListener('click', ()=>{
+        selectedDay = cell.dataset.date === selectedDay ? null : cell.dataset.date;
+        renderCalendar();
+        renderDayPanel();
+      });
+    });
+    renderDayPanel();
+  }
+
+  function renderDayPanel(){
+    const panel = $('#dayPanel');
+    if(!selectedDay){ panel.style.display = 'none'; return; }
+    panel.style.display = 'block';
+    const list = data.homeworks.filter(h=>h.dueDate === selectedDay);
+    $('#dayPanelTitle').textContent = `งานที่ครบกำหนด — ${fmtDate(selectedDay)} (${list.length} งาน)`;
+    const cont = $('#dayPanelCards');
+    if(list.length===0){
+      cont.innerHTML = `<div class="empty" style="grid-column:1/-1; padding:24px;">ไม่มีงานครบกำหนดวันนี้</div>`;
+    } else {
+      cont.innerHTML = list.map(cardHtml).join('');
+    }
+    bindCardEventsIn(cont);
+  }
+
+  function bindCardEventsIn(container){
+    $$('.hw-card', container).forEach(card=>{
+      const id = card.dataset.id;
+      card.addEventListener('click', (e)=>{
+        if(e.target.closest('[data-act]')) return;
+        openDetail(id);
+      });
+      const editBtn = card.querySelector('[data-act="edit"]');
+      const delBtn = card.querySelector('[data-act="delete"]');
+      if(editBtn) editBtn.addEventListener('click', ()=> openHwModal(id));
+      if(delBtn) delBtn.addEventListener('click', ()=> deleteHomework(id));
+    });
+  }
+
+  $('#prevMonth').addEventListener('click', ()=>{ calDate.setMonth(calDate.getMonth()-1); renderCalendar(); });
+  $('#nextMonth').addEventListener('click', ()=>{ calDate.setMonth(calDate.getMonth()+1); renderCalendar(); });
+  $('#todayBtn').addEventListener('click', ()=>{ calDate = new Date(); selectedDay = todayStr(); renderCalendar(); });
+
+  /* ---------- View toggle ---------- */
+  $$('.view-toggle button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      $$('.view-toggle button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentView = btn.dataset.view;
+      $('#viewList').style.display = currentView==='list' ? 'block':'none';
+      $('#viewCalendar').style.display = currentView==='calendar' ? 'block':'none';
+      if(currentView==='list') renderList(); else renderCalendar();
+    });
+  });
+
+  /* ---------- Add / Edit Modal ---------- */
+  function openHwModal(id){
+    editingId = id || null;
+    const hw = id ? data.homeworks.find(h=>h.id===id) : null;
+    $('#hwModalTitle').textContent = hw ? 'แก้ไขการบ้าน' : 'เพิ่มการบ้าน';
+    $('#fSubject').value = hw ? hw.subject : '';
+    $('#fTitle').value = hw ? hw.title : '';
+    $('#fDesc').value = hw ? hw.description||'' : '';
+    $('#fDate').value = hw ? hw.dueDate : todayStr();
+    $('#fTime').value = hw ? (hw.dueTime||'') : '';
+    selectedColor = hw ? (hw.color || subjectColor(hw.subject)) : SUBJECT_COLORS[data.homeworks.length % SUBJECT_COLORS.length];
+    renderColorSwatches();
+    show('#hwOverlay');
+  }
+
+  $('#colorSwatches').addEventListener('click', (e)=>{
+    const sw = e.target.closest('.swatch');
+    if(!sw) return;
+    selectedColor = sw.dataset.color;
+    renderColorSwatches();
+  });
+
+  $('#addBtn').addEventListener('click', ()=> openHwModal(null));
+  $('#hwCancel').addEventListener('click', ()=> hide('#hwOverlay'));
+
+  $('#hwSave').addEventListener('click', async ()=>{
+    const subject = $('#fSubject').value.trim();
+    const title = $('#fTitle').value.trim();
+    const desc = $('#fDesc').value.trim();
+    const dueDate = $('#fDate').value;
+    const dueTime = $('#fTime').value;
+    if(!subject || !title || !dueDate){
+      toast('กรุณากรอกวิชา ชื่องาน และวันกำหนดส่งให้ครบ');
+      return;
+    }
+    if(editingId){
+      const hw = data.homeworks.find(h=>h.id===editingId);
+      hw.subject = subject; hw.title = title; hw.description = desc;
+      hw.dueDate = dueDate; hw.dueTime = dueTime; hw.color = selectedColor;
+    } else {
+      data.homeworks.push({
+        id: uid(), subject, title, description: desc, dueDate, dueTime,
+        color: selectedColor, submissions: {}, createdAt: Date.now()
+      });
+    }
+    await saveData();
+    hide('#hwOverlay');
+    renderAll();
+    toast(editingId ? 'แก้ไขการบ้านเรียบร้อย' : 'เพิ่มการบ้านเรียบร้อย');
+  });
+
+  async function deleteHomework(id){
+    const hw = data.homeworks.find(h=>h.id===id);
+    if(!hw) return;
+    if(!confirm(`ต้องการลบ "${hw.title}" ใช่หรือไม่?`)) return;
+    data.homeworks = data.homeworks.filter(h=>h.id!==id);
+    await saveData();
+    renderAll();
+    toast('ลบการบ้านแล้ว');
+  }
+
+  /* ---------- Detail / roster modal ---------- */
+  let rosterSearch = '';
+
+  function openDetail(id){
+    detailId = id;
+    rosterSearch = '';
+    $('#dSearch').value = '';
+    renderDetail();
+    show('#detailOverlay');
+  }
+
+  function renderDetail(){
+    const hw = data.homeworks.find(h=>h.id===detailId);
+    if(!hw){ hide('#detailOverlay'); return; }
+    const color = subjectColor(hw.subject);
+    $('#dSubjectTag').textContent = hw.subject;
+    $('#dSubjectTag').style.setProperty('--subject-color', color);
+    $('#dTitle').textContent = hw.title;
+    $('#dDesc').textContent = hw.description || 'ไม่มีรายละเอียดเพิ่มเติม';
+    $('#dDueWrap').textContent = `กำหนดส่ง: ${fmtDate(hw.dueDate)}${hw.dueTime? ' เวลา '+hw.dueTime : ''}`;
+
+    const {submitted, pending, total} = submissionCounts(hw);
+    $('#dSubmittedNum').textContent = submitted;
+    $('#dPendingNum').textContent = pending;
+    $('#dTotalNum').textContent = total;
+
+    renderRosterList(hw);
+  }
+
+  function renderRosterList(hw){
+    const list = $('#rosterList');
+    if(data.students.length === 0){
+      list.innerHTML = `<div class="roster-empty">ยังไม่มีรายชื่อนักเรียน กดปุ่ม “รายชื่อนักเรียน” ด้านบนเพื่อเพิ่ม</div>`;
+      return;
+    }
+    const q = rosterSearch.trim().toLowerCase();
+    const students = data.students.filter(s => s.toLowerCase().includes(q));
+    if(students.length === 0){
+      list.innerHTML = `<div class="roster-empty">ไม่พบชื่อที่ค้นหา</div>`;
+      return;
+    }
+    list.innerHTML = students.map(s=>{
+      const done = !!(hw.submissions && hw.submissions[s]);
+      return `<div class="roster-item" data-student="${escapeHtml(s)}">
+        <span class="name">${escapeHtml(s)}</span>
+        <span class="status-pill ${done?'submitted':'pending'}">${done?'ส่งแล้ว ✓':'ยังไม่ส่ง'}</span>
+      </div>`;
+    }).join('');
+    $$('.roster-item', list).forEach(item=>{
+      item.addEventListener('click', async ()=>{
+        const student = item.dataset.student;
+        if(!hw.submissions) hw.submissions = {};
+        hw.submissions[student] = !hw.submissions[student];
+        await saveData();
+        renderDetail();
+        renderAll();
+      });
+    });
+  }
+
+  $('#dSearch').addEventListener('input', (e)=>{
+    rosterSearch = e.target.value;
+    const hw = data.homeworks.find(h=>h.id===detailId);
+    if(hw) renderRosterList(hw);
+  });
+
+  $('#detailClose').addEventListener('click', ()=> hide('#detailOverlay'));
+  $('#dEdit').addEventListener('click', ()=>{
+    hide('#detailOverlay');
+    openHwModal(detailId);
+  });
+  $('#dDelete').addEventListener('click', async ()=>{
+    hide('#detailOverlay');
+    await deleteHomework(detailId);
+  });
+
+  /* ---------- Roster management ---------- */
+  $('#rosterBtn').addEventListener('click', ()=>{
+    renderStudentManageList();
+    show('#rosterOverlay');
+  });
+  $('#rosterCloseBtn').addEventListener('click', ()=> hide('#rosterOverlay'));
+
+  $('#addBulkBtn').addEventListener('click', async ()=>{
+    const raw = $('#bulkStudents').value;
+    const names = raw.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(names.length === 0){ toast('กรุณากรอกรายชื่ออย่างน้อย 1 คน'); return; }
+    let added = 0;
+    names.forEach(n=>{
+      if(!data.students.includes(n)){ data.students.push(n); added++; }
+    });
+    await saveData();
+    $('#bulkStudents').value = '';
+    renderStudentManageList();
+    renderAll();
+    toast(`เพิ่มรายชื่อแล้ว ${added} คน`);
+  });
+
+  function renderStudentManageList(){
+    $('#studentCount').textContent = data.students.length;
+    const list = $('#studentManageList');
+    if(data.students.length === 0){
+      list.innerHTML = `<div class="roster-empty">ยังไม่มีรายชื่อนักเรียน</div>`;
+      return;
+    }
+    list.innerHTML = data.students.map(s=>`
+      <div class="roster-item">
+        <span class="name">${escapeHtml(s)}</span>
+        <button class="btn btn-danger btn-sm" data-del="${escapeHtml(s)}">ลบ</button>
+      </div>`).join('');
+    $$('[data-del]', list).forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const name = btn.dataset.del;
+        if(!confirm(`ลบ "${name}" ออกจากรายชื่อ?`)) return;
+        data.students = data.students.filter(s=>s!==name);
+        data.homeworks.forEach(h=>{ if(h.submissions) delete h.submissions[name]; });
+        await saveData();
+        renderStudentManageList();
+        renderAll();
+        toast('ลบรายชื่อแล้ว');
+      });
+    });
+  }
+
+  /* ---------- Helpers ---------- */
+  function show(sel){ $(sel).classList.add('show'); }
+  function hide(sel){ $(sel).classList.remove('show'); }
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  document.querySelectorAll('.overlay').forEach(ov=>{
+    ov.addEventListener('click', (e)=>{ if(e.target === ov) ov.classList.remove('show'); });
+  });
+
+  loadData();
+})();
+</script>
+</body>
+</html>
